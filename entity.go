@@ -1,6 +1,7 @@
 package restify
 
 import (
+	"errors"
 	"fmt"
 	"github.com/getevo/evo/v2"
 	"github.com/getevo/evo/v2/lib/db"
@@ -95,7 +96,7 @@ func (e *Entity) Load(v interface{}) error {
 	var httpErr *Error
 	e.Context.DBO, httpErr = e.Context.ApplyFilters(e.Context.DBO)
 	if httpErr != nil {
-		return fmt.Errorf(httpErr.Message)
+		return errors.New(httpErr.Message)
 	}
 	err := e.Context.DBO.Find(v).Error
 	if err != nil {
@@ -108,7 +109,7 @@ func (e *Entity) Load(v interface{}) error {
 	if ref.Kind() == reflect.Struct {
 		e.Context.Response.Total = 1
 		if httpError := callAfterGetHook(ref.Addr().Interface(), e.Context); httpError != nil {
-			return fmt.Errorf(httpError.Message)
+			return errors.New(httpError.Message)
 		}
 	}
 	if ref.Kind() == reflect.Slice {
@@ -116,7 +117,7 @@ func (e *Entity) Load(v interface{}) error {
 		e.Context.Response.Size = ref.Len()
 		for i := 0; i < ref.Len(); i++ {
 			if httpError := callAfterGetHook(ref.Index(i).Addr().Interface(), e.Context); httpError != nil {
-				return fmt.Errorf(httpError.Message)
+				return errors.New(httpError.Message)
 			}
 		}
 	}
